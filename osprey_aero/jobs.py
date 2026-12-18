@@ -69,7 +69,7 @@ def connect(opts, emit, factory=None):
     emit("Reading the components.")
     comps = [{"name": n, "hidden": bool(h)}
              for _, n, h in s.top_level_components()]
-    emit("Reading the sketch constants.")
+    emit("Reading the sketch constants (stops after 20 seconds on a big assembly).")
     try:
         constants = s.read_sketch_constants()
     except Exception:

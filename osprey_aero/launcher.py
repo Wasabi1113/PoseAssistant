@@ -14,7 +14,7 @@ import time
 import traceback
 import webbrowser
 
-from . import server
+from . import server, winfront
 
 APP_DIR = os.path.join(os.environ.get("LOCALAPPDATA")
                        or os.path.expanduser("~"), "OspreyDynamicModel")
@@ -57,6 +57,7 @@ def open_window(url, size=(1560, 960)):
                 "--user-data-dir=%s" % profile,
                 "--no-first-run", "--no-default-browser-check",
                 "--disable-sync", "--disable-features=Translate,msImplicitSignin,msEdgeSignin"])
+            winfront.bring_to_front_later("Pose Assistant")
             return "app window"
         except Exception:
             _log_crash(traceback.format_exc())

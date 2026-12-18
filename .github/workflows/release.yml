@@ -41,3 +41,4 @@ jobs:
         with:
           files: dist/Pose-Assistant-Setup.exe
           generate_release_notes: true
+          fail_on_unmatched_files: true

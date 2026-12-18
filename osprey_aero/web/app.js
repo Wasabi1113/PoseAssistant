@@ -88,7 +88,7 @@ function buildNav() {
   const ft = document.createElement("label");
   ft.className = "funtoggle";
   ft.innerHTML = '<input type="checkbox" id="funToggle"><span>FUN STUFF</span>';
-  ft.title = "The loader car, the hidden cats and the sleeping cats. Turn off for a plain look.";
+  ft.title = "The hidden cats and the sleeping cats. The loader car is always on.";
   foot.appendChild(ft);
   nav.appendChild(foot);
   $("#funToggle").checked = S.settings.fun === true;
@@ -709,6 +709,16 @@ function onConnected(d) {
   fillCars(d.components);
   markDone("connect");
   toast("Read " + Object.keys(d.found).length + " variables.");
+  // Everything read cleanly: say so, then move on to the next step by itself.
+  // Only when Connect was pressed on the Assembly page, so Reload from the
+  // setup page does not bounce you around.
+  if (S.page === "assembly" && !d.missing.length && Object.keys(d.found).length) {
+    $("#okTitle").textContent = "Assembly read, all clear";
+    $("#okText").textContent = "Read " + Object.keys(d.found).length + " variables. Taking you to Set up the car.";
+    $("#okcard").hidden = false;
+    clearTimeout(onConnected.t);
+    onConnected.t = setTimeout(() => { $("#okcard").hidden = true; if (S.page === "assembly") show("setup"); }, 2000);
+  }
 }
 
 async function onApplied(what, d) {

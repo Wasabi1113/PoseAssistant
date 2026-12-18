@@ -6,6 +6,7 @@ variables, rebuilds, saves pictures, and writes a Parasolid file.
 """
 
 import os
+import time
 import re
 
 SW_DOC_ASSEMBLY = 2
@@ -529,7 +530,7 @@ class Session:
                 "out, which also means it cannot be saved from here.")
         self.model.Save3(SW_SAVE_SILENT, self._ref(), self._ref())
 
-    def all_equations(self):
+    def all_equations(self, budget=None):
         """Every equation string in this document and its sub assemblies.
 
         Returned as [(document title, equation text)]. Used to find the
@@ -537,6 +538,7 @@ class Session:
         """
         out = []
         seen = set()
+        deadline = (time.time() + budget) if budget else None
 
         def grab(doc):
             if doc is None:
@@ -568,13 +570,15 @@ class Session:
 
         grab(self.model)
         for comp, _name, _hidden in self.all_components():
+            if deadline is not None and time.time() > deadline:
+                break           # big assemblies: stop digging, use what we have
             try:
                 grab(sw_get(comp, "GetModelDoc2"))
             except Exception:
                 continue
         return out
 
-    def read_sketch_constants(self):
+    def read_sketch_constants(self, budget=20):
         """Dig the yaw offset and the roll headroom out of the equations.
 
         Looks for the yaw sketch angle, which reads like
@@ -588,7 +592,7 @@ class Session:
         Returns {"yaw_offset": float or None, "roll_headroom": float or None}.
         """
         found = {"yaw_offset": None, "roll_headroom": None}
-        for _title, text in self.all_equations():
+        for _title, text in self.all_equations(budget):
             low = text.lower()
             if found["yaw_offset"] is None and "yaw sketch" in low:
                 rhs = text.partition("=")[2]
@@ -721,7 +725,7 @@ class Session:
         """[(component, display name, hidden?)] for the top level only."""
         out = []
         try:
-            root = self.model.ConfigurationManager.ActiveConfiguration.GetRootComponent3(True)
+            root = self.model.ConfigurationManager.ActiveConfiguration.GetRootComponent3(False)
         except Exception:
             return out
         if root is None:
@@ -743,7 +747,7 @@ class Session:
         out = []
         try:
             root = self.model.ConfigurationManager.ActiveConfiguration \
-                .GetRootComponent3(True)
+                .GetRootComponent3(False)
         except Exception:
             return out
 

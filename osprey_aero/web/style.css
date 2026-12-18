@@ -278,7 +278,7 @@ main h1 { position: relative; display: inline-block; padding-bottom: 3px; }
 .sleepcat .zz { transform-box: fill-box; }
 .funtoggle { display: flex; align-items: center; gap: 7px; margin-top: 8px; cursor: pointer; color: var(--muted); font: 11px var(--mono); letter-spacing: .08em; }
 .funtoggle input { accent-color: var(--accent); }
-body.nofun .smoke, body.nofun .roadcar, body.nofun .road, body.nofun .cat, body.nofun .sleepcat, body.nofun .cat-toast { display: none !important; }
+body.nofun .cat, body.nofun .sleepcat, body.nofun .cat-toast { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .sleepcat use, .sleepcat .zz { animation: none; } }
 
 /* updates */
@@ -325,3 +325,12 @@ body.nofun .catbubble { display: none !important; }
 #staticBox summary { cursor: pointer; color: var(--muted); font-size: 12.5px; }
 #staticBox .sgrid { display: grid; grid-template-columns: 148px 94px 30px; gap: 8px 10px; align-items: center; margin: 8px 0 10px; }
 #staticBox .row.gap { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ------------------------------------------------- assembly all clear */
+.okcard { position: fixed; inset: 0; display: grid; place-items: center; z-index: 60; pointer-events: none; }
+.okcard[hidden] { display: none; }
+.okcard-box { display: flex; align-items: center; gap: 16px; padding: 20px 28px; border: 1px solid #2f8f5b; border-radius: 14px;
+  background: var(--panel); color: #5fd392; box-shadow: 0 24px 70px rgba(0,0,0,.6); animation: okin .28s ease both; }
+.okcard-box b { display: block; font-size: 16px; color: var(--fg); margin-bottom: 3px; }
+.okcard-box span { display: block; color: var(--muted); font-size: 13px; }
+@keyframes okin { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }

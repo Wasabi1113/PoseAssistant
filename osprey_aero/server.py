@@ -514,7 +514,7 @@ def make_server(store, port=0, token=None):
     return server
 
 
-def serve_until_closed(server, store, idle_seconds=25.0, first_ping=180.0):
+def serve_until_closed(server, store, idle_seconds=300.0, first_ping=180.0):
     """Run until the window has been closed for a while."""
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -523,6 +523,10 @@ def serve_until_closed(server, store, idle_seconds=25.0, first_ping=180.0):
         time.sleep(1.0)
         now = time.time()
         if store.seen_ping:
+            # A minimized window pings only about once a minute, and a long
+            # SOLIDWORKS job must never be cut off, so wait generously.
+            if store.job_state().get("busy"):
+                continue
             if now - store.last_ping > idle_seconds:
                 break
         elif now - started > first_ping:
