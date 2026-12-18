@@ -52,7 +52,7 @@ Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
 ; Removing the program also removes everything it saved or downloaded.
 Type: filesandordirs; Name: "{app}"
 Type: filesandordirs; Name: "{localappdata}\OspreyDynamicModel"
-Type: files; Name: "{userprofile}\.osprey_dynamic_model.json"
+Type: files; Name: "{%USERPROFILE}\.osprey_dynamic_model.json"
 
 [Icons]
 ; The shortcuts start pythonw.exe directly, so no command window ever appears.
