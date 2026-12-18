@@ -1,4 +1,4 @@
-# Osprey Racing Pose Assistant
+# Pose Assistant
 
 Drives the parametric aero SolidWorks assembly (yaw, roll, front/rear ride
 height + 8 setup variables) from one window with a live, shaded 3D car.
@@ -20,7 +20,7 @@ pitch/roll/yaw/heave maths as the assembly. It is an approximation until
 Apply + Capture. Flip toggles fix a mirrored direction once.
 
 ## Bundled Python
-`python/` is a portable Windows Python 3.12 (python-build-standalone) with pywin32 unpacked into it, so the zip runs with no install. `Osprey Pose Assistant.bat` launches it. Nothing there is edited, so it can be replaced by any 3.12 x64 build.
+`python/` is a portable Windows Python 3.12 (python-build-standalone) with pywin32 unpacked into it, so the zip runs with no install. `Pose Assistant.bat` launches it. Nothing there is edited, so it can be replaced by any 3.12 x64 build.
 
 ## Steering
 Left and right wheel steer are separate pose variables (`Left Steering Angle`, `Right Steering Angle`). Positive turns right. `maths.ackermann` and the Steering card compute percent Ackermann from the two angles, wheelbase and front track.

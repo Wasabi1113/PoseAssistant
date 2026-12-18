@@ -10,10 +10,10 @@ Every release
 1. Change the program and push it.
 2. On GitHub: Releases, Draft a new release, type a new tag such as v1.1.0, Publish.
    (Or from a terminal:  git tag v1.1.0  then  git push origin v1.1.0 )
-3. Wait about 5 minutes. GitHub builds Osprey-Pose-Assistant-Setup.exe and attaches it.
+3. Wait about 5 minutes. GitHub builds Pose-Assistant-Setup.exe and attaches it.
 
 Everybody who already has the program sees "Version 1.1.0 is ready" with
-Update now and Later. New people download Osprey-Pose-Assistant-Setup.exe from
+Update now and Later. New people download Pose-Assistant-Setup.exe from
 the Releases page.
 
 Notes

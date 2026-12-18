@@ -56,7 +56,7 @@ def open_window(url, size=(1560, 960)):
                 "--window-size=%d,%d" % size,
                 "--user-data-dir=%s" % profile,
                 "--no-first-run", "--no-default-browser-check",
-                "--disable-features=Translate,msEdgeSignin"])
+                "--disable-sync", "--disable-features=Translate,msImplicitSignin,msEdgeSignin"])
             return "app window"
         except Exception:
             _log_crash(traceback.format_exc())
@@ -84,7 +84,7 @@ def main(argv=None):
             port = int(argv[i + 1])
     srv = server.make_server(store, port=port)
     url = "http://127.0.0.1:%d/" % srv.server_address[1]
-    print("Osprey Racing Pose Assistant is at", url)
+    print("Pose Assistant is at", url)
 
     if "--no-window" not in argv:
         threading.Timer(0.4, lambda: print("Opened as", open_window(url))

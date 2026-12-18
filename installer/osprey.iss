@@ -1,8 +1,8 @@
-; Builds Osprey-Pose-Assistant-Setup.exe with Inno Setup (free).
+; Builds Pose-Assistant-Setup.exe with Inno Setup (free).
 ; Run:  ISCC.exe /DAppVersion=1.0.0 installer\osprey.iss
 ; The GitHub workflow does this for you whenever you push a version tag.
 
-#define AppName "Osprey Pose Assistant"
+#define AppName "Pose Assistant"
 #ifndef AppVersion
   #define AppVersion "0.0.0"
 #endif
@@ -19,7 +19,7 @@ DefaultDirName={localappdata}\Programs\{#AppName}
 DefaultGroupName=Osprey Racing
 DisableProgramGroupPage=yes
 OutputDir=..\dist
-OutputBaseFilename=Osprey-Pose-Assistant-Setup
+OutputBaseFilename=Pose-Assistant-Setup
 SetupIconFile=..\osprey_aero\web\favicon.ico
 UninstallDisplayIcon={app}\osprey_aero\web\favicon.ico
 Compression=lzma2/max
@@ -35,6 +35,8 @@ Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription:
 
 [InstallDelete]
 ; Shortcuts from before the program was renamed.
+Type: files; Name: "{autoprograms}\Osprey Pose Assistant.lnk"
+Type: files; Name: "{autodesktop}\Osprey Pose Assistant.lnk"
 Type: files; Name: "{autoprograms}\Osprey Aero Assistant.lnk"
 Type: files; Name: "{autodesktop}\Osprey Aero Assistant.lnk"
 ; Clear old program files first so a new version never mixes with leftovers.
@@ -45,6 +47,12 @@ Source: "..\python\*"; DestDir: "{app}\python"; Excludes: "__pycache__,*.sldprt,
 Source: "..\osprey_aero\*"; DestDir: "{app}\osprey_aero"; Excludes: "__pycache__,*.sldprt,*.sldasm,*.step,*.stp,*.stl,*.iges,*.igs,*.obj,*.x_t,car.json,car.step"; Flags: recursesubdirs createallsubdirs ignoreversion
 Source: "..\run_osprey_aero.py"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
+
+[UninstallDelete]
+; Removing the program also removes everything it saved or downloaded.
+Type: filesandordirs; Name: "{app}"
+Type: filesandordirs; Name: "{localappdata}\OspreyDynamicModel"
+Type: files; Name: "{userprofile}\.osprey_dynamic_model.json"
 
 [Icons]
 ; The shortcuts start pythonw.exe directly, so no command window ever appears.

@@ -79,6 +79,12 @@ function buildNav() {
   up.textContent = "Check for updates";
   up.onclick = () => checkUpdates(true);
   foot.appendChild(up);
+  const rm = document.createElement("a");
+  rm.className = "uplink rmlink";
+  rm.textContent = "Uninstall";
+  rm.title = "Remove Pose Assistant and everything it saved or downloaded";
+  rm.onclick = uninstallEverything;
+  foot.appendChild(rm);
   const ft = document.createElement("label");
   ft.className = "funtoggle";
   ft.innerHTML = '<input type="checkbox" id="funToggle"><span>FUN STUFF</span>';
@@ -1125,3 +1131,15 @@ window.__cats = function cats() {
     h.appendChild(c);
   });
 };
+
+async function uninstallEverything() {
+  if (!confirm("Uninstall Pose Assistant?\n\nThis removes the program and everything it saved or downloaded: " +
+      "your settings, your saved poses, the car cache and downloaded updates.\n\n" +
+      "Files you exported and your shared Osprey workspace folder are not touched.\n\nThis cannot be undone.")) return;
+  let r;
+  try { r = await api("/api/uninstall", {}); } catch (e) { r = { ok: false, error: String(e.message || e) }; }
+  if (!r.ok) { alert(r.error || "Could not uninstall."); return; }
+  document.body.innerHTML = '<div style="display:grid;place-items:center;height:100vh;color:#e8edf3;font:16px system-ui;text-align:center">' +
+    "<div><div style=\"font-size:22px;font-weight:700;margin-bottom:8px\">Removing Pose Assistant</div>" +
+    "<div style=\"color:#7f8fa3\">This window can be closed. It takes a few seconds.</div></div></div>";
+}

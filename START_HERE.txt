@@ -1,14 +1,14 @@
 OSPREY RACING  //  AERO ASSISTANT
 ================================
 
-1. Download Osprey-Pose-Assistant-Setup.exe from the Releases page.
+1. Download Pose-Assistant-Setup.exe from the Releases page.
 2. Run it. It adds a desktop shortcut. Open the program from there.
 
 When a new version is out, the program shows "Update now" or "Later".
 You choose.
 
 (Old way, still works: extract the zip and double click
- Osprey Pose Assistant.bat.)
+ Pose Assistant.bat.)
 
 That is all. Python is already inside the folder, so there is nothing to
 install. It needs Windows, SOLIDWORKS, and Edge or Chrome (Edge is already

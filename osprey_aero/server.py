@@ -17,13 +17,13 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import config, jobs, maths, updater, version, workspace
+from . import config, jobs, maths, selfremove, updater, version, workspace
 
 VERSION = "web " + version.__version__
 WEB_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
 SETTINGS = os.path.join(os.path.expanduser("~"),
                         ".osprey_dynamic_model.json")
-SETTINGS_REV = 5
+SETTINGS_REV = 6
 
 mimetypes.add_type("application/wasm", ".wasm")
 mimetypes.add_type("text/javascript", ".js")
@@ -103,7 +103,7 @@ class Store:
             data["keep_open"] = False
             data["save_file"] = False
             data["read_only"] = True
-        if data.get("rev", 1) < 5:
+        if data.get("rev", 1) < 6:
             data["fun"] = False
         if data.get("rev", 1) < 4:
             data["car_component"] = ""
@@ -414,6 +414,17 @@ class Handler(BaseHTTPRequestHandler):
                 force=bool(body.get("force"))))
         if path == "/api/update/install":
             return self._send(200, {"started": store.updater.install()})
+        if path == "/api/uninstall":
+            local = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
+            plan = selfremove.plan(
+                os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                [os.path.join(local, "OspreyDynamicModel"), SETTINGS])
+            if plan.get("error"):
+                return self._send(200, {"ok": False, "error": plan["error"]})
+            self._send(200, {"ok": True})
+            selfremove.start(plan)
+            threading.Timer(0.8, os._exit, args=(0,)).start()
+            return
         if path == "/api/log":
             store.say(str(body.get("text", ""))[:300])
             return self._send(200, {"ok": True})

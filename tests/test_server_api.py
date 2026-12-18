@@ -99,9 +99,15 @@ def main():
     store.updater = updater.Updater(
         repo="osprey/x", current="1.0.0", folder=tmp,
         fetch=lambda u: {"tag_name": "v1.2.0", "assets": [{
-            "name": "Osprey-Pose-Assistant-Setup.exe", "size": 1,
+            "name": "Pose-Assistant-Setup.exe", "size": 1,
             "browser_download_url": "https://github.com/osprey/x/releases/"
-            "download/v1.2.0/Osprey-Pose-Assistant-Setup.exe"}]})
+            "download/v1.2.0/Pose-Assistant-Setup.exe"}]})
+    st, r = call("POST", "/api/uninstall", {})
+    check("uninstall refused when not an installed copy",
+          st == 200 and r.get("ok") is False and "installer" in r.get("error", ""))
+    check("uninstall needs the token", call("POST", "/api/uninstall", {}, token=None)[0] == 403)
+    check("still running after the refusal", call("GET", "/api/state")[0] == 200)
+
     st, r = call("POST", "/api/update/check", {"force": True})
     check("update check endpoint", st == 200 and r["available"] and r["latest"] == "1.2.0")
     check("update status endpoint", call("GET", "/api/update/status")[1]["state"] == "idle")

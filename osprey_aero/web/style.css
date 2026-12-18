@@ -284,6 +284,7 @@ body.nofun .smoke, body.nofun .roadcar, body.nofun .road, body.nofun .cat, body.
 /* updates */
 #nav .foot .uplink { display: block; margin-top: 6px; color: var(--muted); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
 #nav .foot .uplink:hover { color: var(--fg); }
+#nav .foot .rmlink:hover { color: var(--warn); }
 .updatebar { position: fixed; right: 18px; bottom: 18px; z-index: 50; width: 320px; padding: 14px 16px; background: var(--panel); border: 1px solid var(--line2); border-left: 3px solid var(--accent); border-radius: var(--radius); box-shadow: 0 10px 40px rgba(0,0,0,.5); }
 .updatebar[hidden] { display: none; }
 .updatebar .ut { font-weight: 600; }

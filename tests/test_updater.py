@@ -22,10 +22,10 @@ def check(name, cond):
 
 
 def release(tag="v1.1.0", digest=None, size=len(DATA), url=None, **kw):
-    asset = {"name": "Osprey-Pose-Assistant-Setup.exe", "state": "uploaded",
+    asset = {"name": "Pose-Assistant-Setup.exe", "state": "uploaded",
              "size": size, "browser_download_url": url or (
                  "https://github.com/%s/releases/download/%s/"
-                 "Osprey-Pose-Assistant-Setup.exe" % (REPO, tag))}
+                 "Pose-Assistant-Setup.exe" % (REPO, tag))}
     if digest:
         asset["digest"] = digest
     rel = {"tag_name": tag, "body": "notes", "assets": [asset]}

@@ -4,7 +4,7 @@ The user is always asked first. Nothing here installs by itself: check()
 only looks, and install() runs only when the person presses Update now.
 
 An update is the installer attached to the newest GitHub Release. It
-must be named like "Osprey-Pose-Assistant-Setup.exe". It is run quietly
+must be named like "Pose-Assistant-Setup.exe". It is run quietly
 and replaces the program files, then starts the program again. Settings
 and saved poses live outside the program folder, so they are kept.
 """
@@ -168,7 +168,7 @@ class Updater:
     def _run(self, info):
         try:
             os.makedirs(self.folder, exist_ok=True)
-            name = "Osprey-Pose-Assistant-%s-Setup.exe" % info["latest"]
+            name = "Pose-Assistant-%s-Setup.exe" % info["latest"]
             final = os.path.join(self.folder, name)
             part = final + ".part"
             sha = hashlib.sha256()

@@ -39,5 +39,5 @@ jobs:
       - name: Publish the release
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/Osprey-Pose-Assistant-Setup.exe
+          files: dist/Pose-Assistant-Setup.exe
           generate_release_notes: true
