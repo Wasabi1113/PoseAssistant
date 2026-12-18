@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Osprey Racing Pose Assistant</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="osprey-token" content="__TOKEN__">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js" } }
+</script>
+</head>
+<body>
+<div id="app">
+
+  <header id="top">
+    <div class="brand">
+      <img class="logo" src="logo.png" alt="Osprey Racing">
+      <div>
+        <div class="title">AERO <span class="slashes">//</span> ASSISTANT</div>
+        <div class="subtitle">chassis attitude <i>&middot;</i> cfd handoff</div>
+      </div>
+    </div>
+    <div class="chips">
+      <span class="chip" id="chipFile">no assembly</span>
+      <span class="chip" id="chipLink">OFFLINE</span>
+      <span class="chip hot" id="chipPitch">pitch --</span>
+      <span class="chip" id="chipPose">--</span>
+    </div>
+    <div class="top-actions">
+      <span id="busyText" class="busy-text"></span>
+      <button class="ghost" id="helpBtn" title="Open the guide">?</button>
+      <button class="primary" id="applyTop">Apply pose <kbd>Ctrl+Enter</kbd></button>
+    </div>
+    <div class="progress" id="progress"></div>
+    <div class="road" id="road"></div>
+    <svg class="roadcar" id="roadcar" data-state="idle" viewBox="76 228 524 214" aria-hidden="true">
+      <g class="body" transform="translate(676 0) scale(-1 1)">
+        <path d="M88 384 L92 376 L100 368 L120 360 L150 351 L180 343 L205 335 L225 330 L245 325 L265 318 L280 314 L288 315 L290 325 L296 329 L304 326 L312 330 L330 335 L343 336 L352 326 L358 314 L361 306 L366 292 L374 282 L384 277 L396 277 L404 283 L409 292 L411 300 L411 250 L414 246 L422 236 L424 232 L579 236 L580 250 L578 300 L570 314 L556 326 L540 336 L524 346 L526 392 L573 398 L594 402 L596 430 L572 433 L525 436 L470 436 L430 432 L330 431 L300 432 L250 420 L188 433 L82 433 L80 399 L85 392Z" fill="#0096ff"/>
+        <path d="M425 233 L579 236 L580 250 L578 300 L570 314 L556 326 L540 336 L505 346 L430 346Z" fill="#e8edf3"/>
+        <path d="M425 300 L578 300 L570 314 L556 326 L540 336 L505 346 L430 346Z" fill="#0096ff" opacity=".55"/>
+        <rect x="80" y="399" width="108" height="34" fill="#0a3a66"/>
+        <path d="M198 396 L296 383 L420 388 L420 418 L300 424 L198 420Z" fill="#0a3a66" opacity=".55"/>
+        <ellipse cx="386" cy="303" rx="24" ry="26" fill="#0b1118" stroke="#e8edf3" stroke-width="3"/>
+        <path d="M364 298 L380 294 L384 312 L366 318Z" fill="#8aa0b8"/>
+        <g class="catdrv"><path d="M370 284 L371 262 L383 277Z M402 284 L401 262 L389 277Z" fill="#0b1118" stroke="#e8edf3" stroke-width="2.5" stroke-linejoin="round"/></g>
+      </g>
+      <g transform="translate(676 0) scale(-1 1)">
+        <g class="wheel"><circle cx="248" cy="392" r="47" fill="#10171f" stroke="#c4d0dd" stroke-width="3"/><circle cx="248" cy="392" r="27" fill="none" stroke="#5b6d82" stroke-width="3"/><circle cx="248" cy="392" r="9" fill="#0096ff"/><path d="M248 368 V416 M224 392 H272 M231 375 L265 409 M265 375 L231 409" stroke="#8aa0b8" stroke-width="2.5"/></g>
+        <g class="wheel"><circle cx="526" cy="392" r="46" fill="#10171f" stroke="#c4d0dd" stroke-width="3"/><circle cx="526" cy="392" r="26" fill="none" stroke="#5b6d82" stroke-width="3"/><circle cx="526" cy="392" r="9" fill="#0096ff"/><path d="M526 368 V416 M502 392 H550 M509 375 L543 409 M543 375 L509 409" stroke="#8aa0b8" stroke-width="2.5"/></g>
+      </g>
+    </svg>
+  </header>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="catsleep" viewBox="0 0 40 18">
+      <path d="M3 17 C-2 12 4 4 14 3.5 C22 3 29 5 31.5 9.5 L31 17Z" fill="currentColor"/>
+      <circle cx="31" cy="11" r="5" fill="currentColor"/>
+      <path d="M27.4 8 L27.6 3 L31 6.3Z M31 6.3 L34.6 3 L35.2 8.4Z" fill="currentColor"/>
+      <path d="M28.6 11.2 q1.2 1.1 2.4 0 M32.2 11.2 q1.2 1.1 2.4 0" stroke="#07090d" stroke-width=".7" fill="none" stroke-linecap="round"/>
+      <path d="M4 16.8 C12 18.6 26 18.6 34 16.8" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="cat" viewBox="0 0 24 24">
+      <path d="M6 22 C3 22 2.2 17 4.6 14.6 C5.4 11.6 5.2 9 6.2 6.2 L5.4 2.2 L8.6 4.4 C9.5 4.1 10.5 4.1 11.4 4.4 L14.6 2.2 L13.8 6.2 C15.2 8 15.6 10.5 15 12.6 C17.6 13.4 20.4 14.6 20.2 17.4 C20 19.4 18.4 20.2 17.4 19.2 C16.4 18.2 17.6 16.8 16.6 16 C16.2 18.6 15.8 20.6 16.4 22Z" fill="currentColor"/>
+      <circle cx="8.2" cy="7.6" r=".8" fill="#07090d"/><circle cx="11.8" cy="7.6" r=".8" fill="#07090d"/>
+    </symbol>
+  </svg>
+
+  <nav id="nav"></nav>
+
+  <main id="main">
+
+    <!-- GUIDE -->
+    <section class="page" data-page="guide">
+      <h1>Guide</h1>
+      <p class="lede">Five steps, in order. Each ticks itself off when it works, so you can see where you are.</p>
+      <div class="steps" id="steps"></div>
+
+      <h2>Using the model</h2>
+      <div class="cards three">
+        <div class="card"><h3>Move the car</h3><p>On the Pose page, type a number, slide a slider, or drag the car itself. In <b>SIDE</b> pull the nose or the tail up and down to set a ride height. In <b>REAR</b> drag sideways to roll. In <b>TOP</b> drag sideways to yaw.</p></div>
+        <div class="card"><h3>Preview, then apply</h3><p>The model moves instantly but only as a preview. Press <b>Apply pose</b> and SOLIDWORKS changes the real assembly. Press <b>Capture geometry</b> and the model is rebuilt from what SOLIDWORKS really made.</p></div>
+        <div class="card"><h3>Check the directions</h3><p>The first time, set roll to 10 and compare with SOLIDWORKS after Apply. If the car leans the wrong way, tick <b>Flip roll</b> under the model. The same goes for yaw and for which end is the nose. It remembers.</p></div>
+      </div>
+
+      <h2>How the numbers work</h2>
+      <ul class="notes">
+        <li>The datum sits forward and down from Mid Origin, by Reference Point Length and Reference Point Height.</li>
+        <li>The COG sits back and up from the datum, by COG Horizontal and COG Vertical.</li>
+        <li>The two ride heights are measured at the extreme front and rear frame points. Those points are not at the same height on the chassis, so FRH Height and RRH Height come off before the pitch is worked out. That is why level means the rear reads about an inch more than the front, not the same.</li>
+        <li>Yaw and roll both have a travel window, set by constants in your sketches. The program reads those out of the file and warns you before you drive past them.</li>
+        <li>The assembly is opened read only and never saved, so nobody on the shared drive gets locked out of it.</li>
+      </ul>
+    </section>
+
+    <!-- ASSEMBLY -->
+    <section class="page" data-page="assembly">
+      <h1>Assembly</h1>
+      <p class="lede">Point it at the Dynamic assembly, the top one that holds the Track, then press Connect. Nothing is written by this step.</p>
+
+      <div class="panel">
+        <h3>File</h3>
+        <div class="row"><input type="text" id="assembly" spellcheck="false" placeholder="H:\Shared drives\...\Dynamic Aero Vehicle Model (v.15.2).SLDASM"><button id="browseAsm">Browse</button></div>
+      </div>
+
+      <div class="panel">
+        <h3>How it runs</h3>
+        <label class="check"><input type="checkbox" id="read_only"><span>Open the assembly read only</span><em>Recommended. Nobody gets locked out of the shared file.</em></label>
+        <label class="check"><input type="checkbox" id="hidden"><span>Run SOLIDWORKS hidden</span><em>Faster. On some builds exports come out empty.</em></label>
+        <label class="check"><input type="checkbox" id="may_start"><span>Start SOLIDWORKS if it is not open</span><em>Untick to be told instead of quietly getting a second copy.</em></label>
+        <label class="check"><input type="checkbox" id="keep_open"><span>Leave the assembly open afterwards</span><em>Off lets go of the file when a job finishes.</em></label>
+        <label class="check warn"><input type="checkbox" id="save_file"><span>Save the assembly after each change</span><em>Only works if read only is off. Writes the pose into the shared file.</em></label>
+      </div>
+
+      <div class="panel">
+        <h3>Which part is the car</h3>
+        <div class="field setup" style="grid-template-columns:200px minmax(0,1fr)"><label for="car_component">Car subassembly (optional)</label>
+          <select id="car_component"><option value="">Whole assembly (recommended)</option></select></div>
+        <div class="muted">Connect first, then pick the subassembly that holds the frame and engine. Only that goes into the model and the export. The track and anything else stay out.</div>
+      </div>
+
+      <div class="row gap">
+        <button class="primary" id="connectBtn">Connect and read the assembly</button>
+        <button id="diagBtn">Diagnose</button>
+        <span class="muted">Not working? Press Diagnose. It checks every link in the chain and tells you which one broke.</span>
+      </div>
+
+      <div class="panel grow"><h3>What it found</h3><pre class="mono box" id="foundBox">Nothing read yet.</pre></div>
+    </section>
+
+    <!-- SETUP -->
+    <section class="page" data-page="setup">
+      <h1>Set up the car</h1>
+      <p class="lede">Described once per car. If Connect worked these are already right. Only press Write if you changed one.</p>
+      <div id="setupGroups"></div>
+
+      <div class="panel">
+        <h3>Read out of your sketches</h3>
+        <p class="muted">Not variables. These are constants baked into the Yaw sketch and the roll guard. The program finds them when it connects. They set how far yaw and the roll axis can travel.</p>
+        <div class="grid2">
+          <label>Yaw sketch offset</label><div class="row"><input type="number" step="any" id="yaw_offset" class="num"><span class="muted" id="yawWin"></span></div>
+          <label>Roll guard headroom</label><div class="row"><input type="number" step="any" id="roll_headroom" class="num"><span class="muted" id="rollWin"></span></div>
+        </div>
+        <p class="muted" id="sketchSrc"></p>
+      </div>
+
+      <div class="row gap">
+        <button class="primary" id="writeSetup">Write the setup into the assembly</button>
+        <button id="reloadSetup">Reload from the assembly</button>
+      </div>
+    </section>
+
+    <!-- POSE -->
+    <section class="page pose" data-page="pose">
+      <div class="pose-left">
+        <h1>Pose</h1>
+        <p class="lede">The four you change per run, with the model live beside them.</p>
+
+        <div class="panel tight">
+          <h3>Saved poses</h3>
+          <div class="row"><select id="poseSelect"></select><button id="poseRecall">Recall</button><button id="poseDelete">Delete</button></div>
+          <div class="row"><input type="text" id="poseName" placeholder="Name this pose"><button id="poseSave">Save current</button></div>
+        </div>
+
+        <div class="panel tight">
+          <h3>Pose</h3>
+          <div id="poseFields"></div>
+          <div id="limitNote" style="color:var(--amber);font-size:12px;margin:6px 0 0;white-space:pre-line"></div>
+          <div class="warn-box" id="warnBox"></div>
+        </div>
+
+        <div class="panel attitude">
+          <h3>Attitude</h3>
+          <div class="big" id="bigPitch">--</div>
+          <div class="cap">CHASSIS PITCH</div>
+          <div class="stats" id="stats"></div>
+          <div class="kv"><span>Level rear height</span><b id="levelRear">--</b></div>
+          <div class="kv dim"><span>Extreme point line</span><b id="extremeLine">--</b></div>
+          <div class="travel" id="travel"></div>
+        </div>
+
+        <div class="panel" id="steerCard">
+          <h3>Steering and Ackermann</h3>
+          <label class="chk" style="display:flex;gap:8px;align-items:center;margin:4px 0 6px"><input type="checkbox" id="linkSteer"> <span>Link the wheels like a rack</span></label>
+          <div class="field setup" id="ackPctRow"><label for="ackPctIn">Ackermann</label><input class="num" type="number" step="1" min="0" max="100" id="ackPctIn"><span class="unit">%</span><span></span></div>
+          <div class="muted" id="linkNote" style="margin-bottom:8px"></div>
+          <div class="kv"><span>Inside wheel</span><b id="ackInside">--</b></div>
+          <div class="kv"><span>Inside / outside angle</span><b id="ackAngles">--</b></div>
+          <div class="kv"><span>Outside wheel for 100 percent</span><b id="ackIdeal">--</b></div>
+          <div class="kv"><span>Angle difference, actual / ideal</span><b id="ackDiff">--</b></div>
+          <div class="big" id="ackPct" style="font-size:34px">--</div>
+          <div class="cap">ACKERMANN, 100 IS PERFECT, 0 IS PARALLEL</div>
+          <div class="field setup" style="margin-top:12px"><label for="wheelbase">Wheelbase</label><input class="num" type="number" step="any" id="wheelbase"><span class="unit">in</span><span></span></div>
+          <div class="field setup"><label for="track_width">Front track</label><input class="num" type="number" step="any" id="track_width"><span class="unit">in</span><span></span></div>
+          <div class="muted" id="ackSrc">Read from the wheels in the model once it is captured. Type your own to override.</div>
+        </div>
+      </div>
+
+      <div class="pose-right">
+        <div class="viewer-head">
+          <h3>Live model</h3>
+          <div class="row right">
+            <select id="quality" title="How finely the STEP is meshed"><option value="draft">Draft</option><option value="normal" selected>Normal</option><option value="fine">Fine</option></select>
+            <button id="loadStep">Load STEP</button>
+            <button class="primary" id="captureBtn">Capture geometry</button>
+            <input type="file" id="stepFile" accept=".step,.stp,.stl" hidden>
+          </div>
+        </div>
+
+        <div class="viewer" id="viewerBox">
+          <div id="viewerHost"></div>
+          <div class="hud tl" id="viewerStatus">no geometry yet</div>
+          <div class="partsbar" id="partsBar"></div>
+          <div class="hud bl" id="orientChip"></div>
+          <div class="hud br" id="viewHint"></div>
+          <div class="viewbar" id="viewBar">
+            <button data-v="side">SIDE</button><button data-v="rear">REAR</button><button data-v="top">TOP</button><button data-v="front">FRONT</button><button data-v="iso" class="on">3D</button>
+            <span class="sep"></span>
+            <button data-t="ghost" title="Show the car as it was captured, as a wireframe">GHOST</button>
+            <button data-t="guides" class="on" title="Ride height lines, COG, roll axis">GUIDES</button>
+            <button data-a="shot" title="Save a picture of the view">PNG</button>
+          </div>
+        </div>
+
+        <div class="calib">
+          <span class="muted">Direction check</span>
+          <label class="check mini"><input type="checkbox" id="flipNose"><span>Flip nose</span></label>
+          <label class="check mini"><input type="checkbox" id="flipRoll"><span>Flip roll</span></label>
+          <label class="check mini"><input type="checkbox" id="flipYaw"><span>Flip yaw</span></label>
+          <label class="check mini"><input type="checkbox" id="flipSteer"><span>Flip steer</span></label>
+          <span class="muted">Only needed if the preview leans or turns the opposite way to SOLIDWORKS.</span>
+        </div>
+
+        <div class="calib">
+          <span class="muted">Scenery</span>
+          <label class="check mini"><span>Treat a part as scenery if it is more than</span><input type="number" id="scenery_ratio" min="0" step="0.1" style="width:64px"><span>times the frame across</span></label>
+          <span class="muted">Scenery stays fixed and dim, like a track. 0 turns the size rule off. Click SCENERY / CAR beside any part in the list to decide by hand. A moving suspension arm is a car part, so it still renders and moves.</span>
+        </div>
+
+        <div class="compare">
+          <figure><div class="shot" id="shotBefore"><span>captured</span></div><figcaption>As captured</figcaption></figure>
+          <figure><div class="shot" id="shotAfter"><span>now</span></div><figcaption>Now</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPORT -->
+    <section class="page" data-page="export">
+      <h1>Export</h1>
+      <p class="lede">Writes the car to a file in whatever pose it is in, so it lands in STAR already positioned.</p>
+      <div class="panel">
+        <h3>What goes in</h3>
+        <div class="grid2">
+          <label>Leave out, by component name</label><div><input type="text" id="excludes" spellcheck="false"><div class="muted">comma separated, matches the start of the name</div></div>
+          <label>Leave out anything hidden</label><div><label class="check mini"><input type="checkbox" id="drop_hidden"><span>yes</span></label></div>
+          <label>Format</label><div><select id="fmt"></select></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Where it goes</h3>
+        <div class="grid2">
+          <label>Folder</label><div><div class="row"><input type="text" id="export_dir" spellcheck="false"><button id="pickDir">Pick</button></div><div class="muted">Defaults to the Pre-Run Simulations folder on the shared drive. Nothing is sent anywhere, the file is just written there.</div></div>
+          <label>File name</label><div><input type="text" id="name" class="mid"></div>
+          <label>Pose in the name</label><div><label class="check mini"><input type="checkbox" id="stamp"><span>Put the pose in the file name</span></label></div>
+        </div>
+      </div>
+      <div class="row gap"><button class="primary" id="exportBtn">Write the file</button><span class="muted" id="exportPreview"></span></div>
+      <div class="panel grow"><h3>Result</h3><pre class="mono box" id="exportBox">Nothing written yet.</pre></div>
+    </section>
+
+    <!-- LOG -->
+    <section class="page" data-page="log">
+      <h1>Run log</h1>
+      <p class="lede">Everything this session has done.</p>
+      <div class="panel grow"><div class="row right"><button id="copyLog">Copy</button></div><pre class="mono box tall" id="logBox"></pre></div>
+    </section>
+
+  </main>
+</div>
+
+<div id="modal" class="modal" hidden>
+  <div class="modal-card">
+    <h3 id="modalTitle">Message</h3>
+    <pre class="mono" id="modalBody"></pre>
+    <div class="row right"><button class="primary" id="modalOk">OK</button></div>
+  </div>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

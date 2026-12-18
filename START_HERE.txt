@@ -1,0 +1,58 @@
+OSPREY RACING  //  AERO ASSISTANT
+================================
+
+1. Download Osprey-Pose-Assistant-Setup.exe from the Releases page.
+2. Run it. It adds a desktop shortcut. Open the program from there.
+
+When a new version is out, the program shows "Update now" or "Later".
+You choose.
+
+(Old way, still works: extract the zip and double click
+ Osprey Pose Assistant.bat.)
+
+That is all. Python is already inside the folder, so there is nothing to
+install. It needs Windows, SOLIDWORKS, and Edge or Chrome (Edge is already
+on every Windows PC).
+
+First time only, Windows may say it protected your PC. Press More info, then
+Run anyway.
+
+WHAT IT DOES
+------------
+1. Assembly : Browse to the Dynamic assembly, pick the car subassembly,
+              press Connect. It reads the variables out of the file.
+2. Pose     : press Capture geometry once. SOLIDWORKS writes a STEP of the
+              car and the 3D model in the window becomes the real car.
+              Then type numbers, use the sliders, or DRAG the car:
+                Side view : drag the nose or tail up/down  = ride height
+                Rear view : drag sideways                  = roll
+                Top view  : drag sideways                  = yaw
+              Left and right wheel steer have their own boxes. The
+              Steering and Ackermann card shows the inside and outside
+              angle and the Ackermann percent for the two numbers you set.
+              Press Apply pose (Ctrl+Enter) to make SOLIDWORKS match.
+3. Export   : writes the car in its current pose for STAR-CCM+.
+
+FUN STUFF
+---------
+The loader car, the hidden cats and the sleeping cats can be switched off with
+the FUN STUFF box at the bottom of the left menu.
+
+IT NEVER LOCKS YOUR FILE
+------------------------
+The assembly is opened READ ONLY and is never saved. Anyone else can keep
+editing it while this runs.
+
+THE PREVIEW IS AN APPROXIMATION
+-------------------------------
+Dragging moves the model by the same maths SOLIDWORKS uses, but only
+Apply and then Capture shows the true result. The front wheels in the
+preview turn about a vertical line through their own centre. If something
+leans or turns the opposite way to SOLIDWORKS, tick Flip nose, Flip roll,
+Flip yaw or Flip steer under the model once. It is remembered.
+
+IF SOMETHING GOES WRONG
+-----------------------
+Double click   Osprey Debug.bat   instead. It keeps a window open and prints
+the error. On the Assembly page, Run diagnosis checks every link. Crash
+details are in %LOCALAPPDATA%\OspreyDynamicModel\crash.log
