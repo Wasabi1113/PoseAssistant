@@ -1164,5 +1164,6 @@ async function uninstallEverything() {
   if (!r.ok) { modal("Could not uninstall", r.error || "Could not uninstall."); return; }
   document.body.innerHTML = '<div style="display:grid;place-items:center;height:100vh;color:#e8edf3;font:16px system-ui;text-align:center">' +
     "<div><div style=\"font-size:22px;font-weight:700;margin-bottom:8px\">Removing Pose Assistant</div>" +
-    "<div style=\"color:#7f8fa3\">This window can be closed. It takes a few seconds.</div></div></div>";
+    "<div style=\"color:#7f8fa3\">This window closes by itself in a moment.</div></div></div>";
+  setTimeout(() => { try { window.close(); } catch (_) { /* the cleanup closes it */ } }, 1200);
 }

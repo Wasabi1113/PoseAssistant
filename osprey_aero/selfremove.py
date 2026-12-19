@@ -14,17 +14,29 @@ DETACHED_PROCESS = 0x00000008
 
 SCRIPT = r"""
 $ErrorActionPreference = 'SilentlyContinue'
-try { Wait-Process -Id $env:OSPREY_PID -Timeout 30 } catch {}
-Start-Sleep -Seconds 1
+try { Wait-Process -Id $env:OSPREY_PID -Timeout 15 } catch {}
+# The program's own window (Edge in app mode) keeps its profile folder locked,
+# which is what made removal slow. Close just that window: only processes whose
+# command line names a profile inside this program's own data folders.
+foreach ($p in ($env:OSPREY_DATA -split '\|')) {
+  if ($p -and (Test-Path -LiteralPath $p -PathType Container)) {
+    $mark = '--user-data-dir=' + $p
+    Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -and $_.CommandLine.Contains($mark) } |
+      ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+  }
+}
 if (Test-Path -LiteralPath $env:OSPREY_UNINS) {
   Start-Process -FilePath $env:OSPREY_UNINS -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait
 }
-for ($i = 0; $i -lt 8; $i++) {
+for ($i = 0; $i -lt 15; $i++) {
+  $left = $false
+  foreach ($p in (($env:OSPREY_DATA -split '\|') + $env:OSPREY_APP)) { if ($p -and (Test-Path -LiteralPath $p)) { $left = $true } }
+  if (-not $left) { break }
   foreach ($p in ($env:OSPREY_DATA -split '\|')) {
     if ($p -and (Test-Path -LiteralPath $p)) { Remove-Item -LiteralPath $p -Recurse -Force }
   }
   if ($env:OSPREY_APP -and (Test-Path -LiteralPath $env:OSPREY_APP)) { Remove-Item -LiteralPath $env:OSPREY_APP -Recurse -Force }
-  Start-Sleep -Seconds 2
+  Start-Sleep -Milliseconds 700
 }
 """
 
