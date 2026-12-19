@@ -17,7 +17,7 @@ BAD_EXT = {
     ".catpart", ".catproduct", ".ipt", ".iam", ".f3d", ".jt", ".brep",
     ".sim", ".cgns", ".vtk", ".vtu", ".ccm", ".ccmp",
 }
-BAD_NAMES = {"car.json", "car.step", "pose.json", "geometry.json"}
+BAD_NAMES = {"car.json", "car.step", "pose.json", "geometry.json", "car_mesh.bin"}
 SKIP_DIRS = {".git", "python", "__pycache__", "dist", "node_modules"}
 
 

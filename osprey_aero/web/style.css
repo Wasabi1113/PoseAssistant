@@ -327,13 +327,29 @@ body.nofun .catbubble { display: none !important; }
 #staticBox .row.gap { display: flex; gap: 8px; flex-wrap: wrap; }
 
 /* ------------------------------------------------- assembly all clear */
-.okcard { position: fixed; inset: 0; display: grid; place-items: center; z-index: 60; pointer-events: none; }
+.okcard { position: fixed; inset: 0; display: grid; place-items: center; z-index: 60; pointer-events: none; background: rgba(4,8,12,0); transition: background .5s ease; }
+.okcard.on { background: rgba(4,8,12,.38); }
 .okcard[hidden] { display: none; }
-.okcard-box { display: flex; align-items: center; gap: 16px; padding: 20px 28px; border: 1px solid #2f8f5b; border-radius: 14px;
-  background: var(--panel); color: #5fd392; box-shadow: 0 24px 70px rgba(0,0,0,.6); animation: okin .28s ease both; }
-.okcard-box b { display: block; font-size: 16px; color: var(--fg); margin-bottom: 3px; }
-.okcard-box span { display: block; color: var(--muted); font-size: 13px; }
-@keyframes okin { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+.okcard-box { position: relative; overflow: hidden; display: flex; align-items: center; gap: 18px; padding: 24px 34px 26px 28px; border: 1px solid rgba(63,207,142,.55); border-radius: 18px;
+  background: linear-gradient(180deg, rgba(20,40,32,.96), rgba(12,22,24,.97)); color: #5fd392; pointer-events: auto; cursor: pointer;
+  box-shadow: 0 30px 90px rgba(0,0,0,.65), 0 0 60px rgba(63,207,142,.16); opacity: 0; transform: translateY(14px) scale(.96); transition: opacity .45s ease, transform .55s cubic-bezier(.2,.9,.25,1.15); }
+.okcard.on .okcard-box { opacity: 1; transform: none; }
+.okcard-box svg { width: 44px; height: 44px; flex: none; }
+.okcard-box svg path { stroke-dasharray: 20; stroke-dashoffset: 20; transition: stroke-dashoffset .5s ease .35s; }
+.okcard.on .okcard-box svg path { stroke-dashoffset: 0; }
+.okcard-box b { display: block; font-size: 19px; color: var(--fg); margin-bottom: 4px; }
+.okcard-box span { display: block; color: #a9c5b8; font-size: 13.5px; }
+.okbar { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: #3fcf8e; transform-origin: left; transform: scaleX(1); }
+.okcard.on .okbar { transform: scaleX(0); transition: transform 8s linear .3s; }
+/* ------------------------------------------------------------- next */
+.nextbtn { position: fixed; right: 24px; bottom: 22px; z-index: 50; display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px 12px 22px; border-radius: 999px; font-weight: 600; font-size: 14.5px;
+  background: var(--panel); border: 1px solid var(--line2); color: var(--dim); cursor: default; transition: background .35s, color .35s, border-color .35s, box-shadow .35s, transform .12s; }
+.nextbtn[hidden] { display: none; }
+.nextbtn:not(:disabled) { cursor: pointer; color: #fff; border-color: #5cc0ff; background: linear-gradient(180deg, #1aa3ff, #0a78d6); box-shadow: 0 10px 30px rgba(0,150,255,.35), 0 0 0 0 rgba(0,150,255,.5); animation: nextglow 2.2s ease-out 3; }
+.nextbtn:not(:disabled):hover { transform: translateY(-1px); }
+.nextbtn:disabled { opacity: .75; }
+@keyframes nextglow { 0% { box-shadow: 0 10px 30px rgba(0,150,255,.35), 0 0 0 0 rgba(0,150,255,.55); } 100% { box-shadow: 0 10px 30px rgba(0,150,255,.35), 0 0 0 16px rgba(0,150,255,0); } }
+
 
 .field:not(.setup) input.num { padding-left: 8px; padding-right: 4px; }
 /* ------------------------------------------------------- stop a job */

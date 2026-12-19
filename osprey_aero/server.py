@@ -415,6 +415,16 @@ class Handler(BaseHTTPRequestHandler):
                 not in self.allowed_hosts:
             return self._send(403, {"error": "bad origin"})
 
+        if url.path == "/api/game/car":
+            # the car for the driving game arrives as raw bytes, not JSON
+            n = int(self.headers.get("Content-Length") or 0)
+            if n <= 0 or n > workspace.CAR_MESH_LIMIT:
+                return self._send(200, {"ok": False, "error": "The car is too heavy. Capture it at Draft quality."})
+            ok, info = workspace.publish_car_mesh(self.rfile.read(n))
+            if ok:
+                self.store.say("Car sent to Driver View: %s" % info)
+            return self._send(200, {"ok": ok, "path": info if ok else "", "error": "" if ok else info})
+
         body = self._body()
         store = self.store
         path = url.path
@@ -442,8 +452,9 @@ class Handler(BaseHTTPRequestHandler):
                 [os.path.join(local, "OspreyDynamicModel"), SETTINGS])
             if plan.get("error"):
                 return self._send(200, {"ok": False, "error": plan["error"]})
+            if not selfremove.start(plan):
+                return self._send(200, {"ok": False, "error": "Windows would not start the cleanup. Remove it in Settings, Apps instead."})
             self._send(200, {"ok": True})
-            selfremove.start(plan)
             threading.Timer(0.8, os._exit, args=(0,)).start()
             return
         if path == "/api/abort":

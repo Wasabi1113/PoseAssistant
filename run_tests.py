@@ -7,7 +7,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 TESTS = ["tests/test_maths.py", "tests/test_swget.py",
          "tests/test_server_api.py", "tests/test_updater.py",
-         "tests/test_workspace.py", "tests/test_no_cad.py", "tests/test_selfremove.py", "tests/test_iss.py", "tests/test_abort.py"]
+         "tests/test_workspace.py", "tests/test_no_cad.py", "tests/test_selfremove.py", "tests/test_iss.py", "tests/test_abort.py", "tests/test_car_mesh.py"]
 
 
 def main():

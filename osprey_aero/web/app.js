@@ -104,6 +104,7 @@ function show(name) {
   for (const p of $$(".page")) p.classList.toggle("on", p.dataset.page === name);
   for (const a of $$("#nav a")) a.classList.toggle("on", a.dataset.page === name);
   S.page = name;
+  refreshNext();
   if (name === "pose" && S.viewer) setTimeout(() => S.viewer._fit && S.viewer._fit(), 30);
   if (name === "log") renderLog();
 }
@@ -127,8 +128,32 @@ function buildSteps() {
     box.appendChild(d);
   });
 }
+// One Next button for whichever page is open. It only lights up once that
+// page's job is done, and nothing moves on by itself.
+const NEXT = { guide: ["assembly", "Assembly", ""], assembly: ["setup", "Set up the car", "connect"], setup: ["pose", "Pose", "connect"], pose: ["export", "Export", "pose"] };
+const NEXT_WHY = { connect: "Connect to the assembly first", pose: "Apply a pose first" };
+function refreshNext() {
+  const b = $("#nextBtn"), n = NEXT[S.page];
+  if (!b) return;
+  b.hidden = !n; if (!n) return;
+  $("#nextText").textContent = "Next: " + n[1];
+  const ready = !n[2] || !!S.done[n[2]];
+  b.disabled = !ready || !!S.busy;
+  b.title = ready ? "" : NEXT_WHY[n[2]] || "";
+}
+$("#nextBtn").onclick = () => { const n = NEXT[S.page]; if (n) { hideOk(); show(n[0]); } };
+function hideOk() { const c = $("#okcard"); c.classList.remove("on"); clearTimeout(hideOk.t); hideOk.t = setTimeout(() => { c.hidden = true; }, 500); }
+function showOk(title, text) {
+  const c = $("#okcard"); $("#okTitle").textContent = title; $("#okText").textContent = text;
+  clearTimeout(hideOk.t); clearTimeout(showOk.t); c.classList.remove("on"); c.hidden = false;
+  requestAnimationFrame(() => requestAnimationFrame(() => c.classList.add("on")));
+  showOk.t = setTimeout(hideOk, 8300);
+}
+$("#okcard").onclick = () => { clearTimeout(showOk.t); hideOk(); };
+
 function markDone(key) {
   S.done[key] = true;
+  refreshNext();
   const el = $('.step[data-key="' + key + '"]');
   if (el) { el.classList.add("done"); el.querySelector(".n").textContent = "✓"; }
 }
@@ -604,7 +629,8 @@ function setBusy(b, text) {
   $("#stopBtn").hidden = !b;
   if (b) $("#busyText").textContent = text || "Working";
   else if (!$("#busyText").dataset.keep) $("#busyText").textContent = "";
-  for (const el of $$("button")) if (!el.classList.contains("ghost") && !el.closest(".viewbar") && el.id !== "modalOk") el.disabled = b;
+  for (const el of $$("button")) if (!el.classList.contains("ghost") && !el.closest(".viewbar") && el.id !== "modalOk" && el.id !== "nextBtn") el.disabled = b;
+  refreshNext();
 }
 
 async function start(path, body, label) {
@@ -716,15 +742,10 @@ function onConnected(d) {
   fillCars(d.components);
   markDone("connect");
   toast("Read " + Object.keys(d.found).length + " variables.");
-  // Everything read cleanly: say so, then move on to the next step by itself.
-  // Only when Connect was pressed on the Assembly page, so Reload from the
-  // setup page does not bounce you around.
+  // Everything read cleanly: say so. The Next button lights up; nothing
+  // moves on by itself.
   if (S.page === "assembly" && !d.missing.length && Object.keys(d.found).length) {
-    $("#okTitle").textContent = "Assembly read, all clear";
-    $("#okText").textContent = "Read " + Object.keys(d.found).length + " variables. Taking you to Set up the car.";
-    $("#okcard").hidden = false;
-    clearTimeout(onConnected.t);
-    onConnected.t = setTimeout(() => { $("#okcard").hidden = true; if (S.page === "assembly") show("setup"); }, 6000);
+    showOk("Assembly read, all clear", "Read " + Object.keys(d.found).length + " variables. Press Next when you are ready.");
   }
 }
 
@@ -795,6 +816,19 @@ $("#writeSetup").onclick = () => {
   if (!$("#assembly").value.trim()) { modal("Assembly", "Pick your assembly first."); show("assembly"); return; }
   start("/api/apply", { what: "setup", keys: S.cfg.setup_vars.map((v) => v.key), values: S.values }, "Writing the setup");
 };
+$("#sendGame").onclick = async () => {
+  let out;
+  try { if (!S.viewer) throw new Error("There is no car on screen yet."); out = S.viewer.gameExport(); } catch (e) { modal("Send to Driver View", String(e.message || e)); return; }
+  $("#sendGame").disabled = true;
+  try {
+    const r = await fetch("/api/game/car?t=" + encodeURIComponent(TOKEN), { method: "POST", headers: { "Content-Type": "application/octet-stream", "X-Token": TOKEN }, body: out.buffer });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) throw new Error(j.error || "The file could not be written.");
+    toast("Sent to Driver View: " + out.parts + " parts, " + (out.buffer.byteLength / 1048576).toFixed(1) + " MB, " + out.size[2].toFixed(2) + " m long.");
+  } catch (e) { modal("Send to Driver View", String(e.message || e)); }
+  $("#sendGame").disabled = false;
+};
+
 $("#captureBtn").onclick = () => {
   if (!$("#assembly").value.trim()) { modal("Assembly", "Pick your assembly first."); show("assembly"); return; }
   start("/api/capture", {}, "Capturing geometry");

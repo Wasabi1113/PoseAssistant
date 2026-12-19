@@ -17,6 +17,36 @@ def folder():
     return os.path.join(path, "shared")
 
 
+CAR_MESH_LIMIT = 200 * 1024 * 1024
+
+
+def game_folder():
+    """Where the game looks for the team car. The launcher's folder when it
+    started this program, otherwise the usual place in Documents."""
+    return folder() or os.path.join(os.path.expanduser("~"), "Documents",
+                                    "Osprey Aero Workspace", "shared")
+
+
+def publish_car_mesh(data):
+    """Write shared/car_mesh.bin for Driver View. Returns (ok, path or reason).
+    The file stays on this PC and the shared workspace, never in a repo."""
+    if not isinstance(data, (bytes, bytearray)) or data[:4] != b"OCAR" or len(data) < 16:
+        return False, "That is not a car file."
+    if len(data) > CAR_MESH_LIMIT:
+        return False, "The car is too heavy. Capture it at Draft quality."
+    shared = game_folder()
+    try:
+        os.makedirs(shared, exist_ok=True)
+        tmp = os.path.join(shared, "car_mesh.bin.tmp")
+        with open(tmp, "wb") as fh:
+            fh.write(data)
+        path = os.path.join(shared, "car_mesh.bin")
+        os.replace(tmp, path)
+        return True, path
+    except OSError as exc:
+        return False, "Could not write to %s (%s)." % (shared, exc.strerror or exc)
+
+
 def publish_pose(values):
     """Atomically write shared/pose.json. Returns True if it was written."""
     shared = folder()

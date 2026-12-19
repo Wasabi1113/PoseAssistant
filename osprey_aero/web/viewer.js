@@ -248,6 +248,45 @@ export class CarViewer {
     this.showEmpty("");
   }
 
+  // ------------------------------------------------- hand over to the game
+  // The car as it is loaded (scenery left out, hidden parts left out), turned
+  // into the game's frame: Y up from the ground, +Z to the nose, origin under
+  // the middle, metres. Returns an ArrayBuffer in the car_mesh.bin layout, or
+  // throws with a plain reason.
+  gameExport(maxTris = 3000000) {
+    const o = this.orient;
+    const parts = this.parts.filter((p) => !p.env && p.visible && p.positions && p.positions.length >= 9);
+    if (!o || !parts.length) throw new Error("There is no car on screen yet. Capture the geometry or load a STEP first.");
+    const tris = parts.reduce((a, p) => a + p.tris, 0);
+    if (tris > maxTris) throw new Error("The car has " + tris.toLocaleString() + " triangles, which is too heavy for the game. Set the mesh quality to Draft, capture again, then send it.");
+    const up = o.up, fwd = o.fwd, side = [up[1] * fwd[2] - up[2] * fwd[1], up[2] * fwd[0] - up[0] * fwd[2], up[0] * fwd[1] - up[1] * fwd[0]];
+    const dot = (a, x, y, z) => a[0] * x + a[1] * y + a[2] * z;
+    let lo = [1e30, 1e30, 1e30], hi = [-1e30, -1e30, -1e30];
+    for (const p of parts) { const a = p.positions; for (let i = 0; i < a.length; i += 3) { const v = [dot(side, a[i], a[i + 1], a[i + 2]), dot(up, a[i], a[i + 1], a[i + 2]), dot(fwd, a[i], a[i + 1], a[i + 2])]; for (let k = 0; k < 3; k++) { if (v[k] < lo[k]) lo[k] = v[k]; if (v[k] > hi[k]) hi[k] = v[k]; } } }
+    // CAD comes in inches, millimetres or metres. A Formula SAE car is about 3 m long.
+    const len = hi[2] - lo[2], scale = len > 500 ? 0.001 : len > 30 ? 0.0254 : 1;
+    const mid = [(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2];
+    const conv = (x, y, z) => [(dot(side, x, y, z) - mid[0]) * scale, (dot(up, x, y, z) - mid[1]) * scale, (dot(fwd, x, y, z) - mid[2]) * scale];
+    const head = { schema: 1, app: "pose-assistant", units: "m", size: [(hi[0] - lo[0]) * scale, (hi[1] - lo[1]) * scale, len * scale], parts: [] };
+    const chunks = []; let bytes = 0;
+    for (const p of parts) {
+      const a = p.positions, out = new Float32Array(a.length);
+      for (let i = 0; i < a.length; i += 3) { const v = conv(a[i], a[i + 1], a[i + 2]); out[i] = v[0]; out[i + 1] = v[1]; out[i + 2] = v[2]; }
+      let idx = p.mesh.geometry.index ? p.mesh.geometry.index.array : null;
+      if (!idx) { idx = new Uint32Array(a.length / 3); for (let i = 0; i < idx.length; i++) idx[i] = i; }
+      const index = idx instanceof Uint32Array ? idx : Uint32Array.from(idx);
+      const c = p.centre, spins = p.isWheel || (p.isUnsprung && p.group === "Wheels");
+      head.parts.push({ name: String(p.pretty || p.name || "").slice(0, 60), colour: p.colour, wheel: !!spins, centre: conv(c.x, c.y, c.z).map((x) => +x.toFixed(4)), vcount: out.length / 3, icount: index.length });
+      chunks.push(out, index); bytes += out.byteLength + index.byteLength;
+    }
+    const json = new TextEncoder().encode(JSON.stringify(head)), pad = (4 - (12 + json.length) % 4) % 4;
+    const buf = new ArrayBuffer(12 + json.length + pad + bytes), dv = new DataView(buf), u8 = new Uint8Array(buf);
+    u8.set([79, 67, 65, 82], 0); dv.setUint32(4, 1, true); dv.setUint32(8, json.length, true); u8.set(json, 12);
+    let at = 12 + json.length + pad;
+    for (const ch of chunks) { u8.set(new Uint8Array(ch.buffer, ch.byteOffset, ch.byteLength), at); at += ch.byteLength; }
+    return { buffer: buf, parts: head.parts.length, tris, size: head.size, wheels: head.parts.filter((p) => p.wheel).length };
+  }
+
   // --------------------------------------------------------- orientation
   _orientate() {
     let pts = this.parts.filter((p) => !p.env && p.positions && p.positions.length >= 3).map((p) => ({ name: p.name, positions: p.positions }));
