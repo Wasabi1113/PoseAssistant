@@ -15,10 +15,10 @@
 
   <header id="top">
     <div class="brand">
-      <img class="logo" src="logo.png" alt="Osprey Racing">
+      <img class="logo" src="logo.png" alt="Pose Assistant">
       <div>
-        <div class="title">POSE <span class="slashes">//</span> ASSISTANT</div>
-        <div class="subtitle">chassis attitude <i>&middot;</i> cfd handoff</div>
+        <div class="title">POSE ASSISTANT</div>
+        <div class="subtitle">chassis attitude and cfd handoff</div>
       </div>
     </div>
     <div class="chips">
@@ -29,6 +29,7 @@
     </div>
     <div class="top-actions">
       <span id="busyText" class="busy-text"></span>
+      <button class="ghost stop" id="stopBtn" hidden title="Give up on the job that is running, for when it gets stuck">Stop</button>
       <button class="ghost" id="helpBtn" title="Open the guide">?</button>
       <button class="primary" id="applyTop">Apply pose <kbd>Ctrl+Enter</kbd></button>
     </div>
@@ -282,6 +283,14 @@
   <div class="okcard-box">
     <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-7"/></svg>
     <div><b id="okTitle">Assembly is clear</b><span id="okText"></span></div>
+  </div>
+</div>
+<div id="ask" class="ask" hidden>
+  <div class="ask-card">
+    <div class="ask-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></div>
+    <h3 id="askTitle"></h3>
+    <div id="askBody" class="ask-body"></div>
+    <div class="ask-row"><button class="ghost" id="askNo">Cancel</button><button class="ghost danger" id="askYes">Uninstall</button></div>
   </div>
 </div>
 <div id="modal" class="modal" hidden>

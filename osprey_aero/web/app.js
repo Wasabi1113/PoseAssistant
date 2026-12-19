@@ -601,6 +601,7 @@ function setBusy(b, text) {
   S.busy = b;
   carRun(b);
   $("#progress").classList.toggle("on", b);
+  $("#stopBtn").hidden = !b;
   if (b) $("#busyText").textContent = text || "Working";
   else if (!$("#busyText").dataset.keep) $("#busyText").textContent = "";
   for (const el of $$("button")) if (!el.classList.contains("ghost") && !el.closest(".viewbar") && el.id !== "modalOk") el.disabled = b;
@@ -657,7 +658,13 @@ function globalsToValues(g) {
   return out;
 }
 
+$("#stopBtn").onclick = async () => {
+  if (!S.busy) return;
+  try { await api("/api/abort", {}); } catch (_) { /* the poll below reports it */ }
+};
+
 async function finished(res) {
+  if (!res.ok && res.aborted) { $("#busyText").textContent = ""; toast("Stopped."); return; }
   if (!res.ok) {
     $("#busyText").textContent = "";
     modal(({ connect: "Connect failed", pose: "Apply failed", setup: "Apply failed", capture: "Capture failed", export: "Export failed", diagnose: "Diagnosis failed" })[res.name] || "Failed", res.error || "Unknown error");
@@ -688,7 +695,7 @@ function takeGlobals(g) {
 
 function onConnected(d) {
   takeGlobals(d.found);
-  $("#chipLink").textContent = "LINKED  //  " + Object.keys(d.found).length + " vars";
+  $("#chipLink").textContent = "LINKED  " + Object.keys(d.found).length + " vars";
   $("#chipLink").className = "chip ok";
   $("#chipFile").textContent = ($("#assembly").value.split(/[\\/]/).pop() || "assembly").slice(0, 38);
   const c = d.constants || {}, picked = [];
@@ -717,7 +724,7 @@ function onConnected(d) {
     $("#okText").textContent = "Read " + Object.keys(d.found).length + " variables. Taking you to Set up the car.";
     $("#okcard").hidden = false;
     clearTimeout(onConnected.t);
-    onConnected.t = setTimeout(() => { $("#okcard").hidden = true; if (S.page === "assembly") show("setup"); }, 2000);
+    onConnected.t = setTimeout(() => { $("#okcard").hidden = true; if (S.page === "assembly") show("setup"); }, 6000);
   }
 }
 
@@ -851,7 +858,7 @@ function showEmptyHelp() {
 
 function showOrientation(o) {
   if (!o) { $("#orientChip").textContent = ""; return; }
-  $("#orientChip").innerHTML = o.up + " up  ·  length " + o.length + "  ·  nose " + o.nose + "<br><span style='color:var(--dim)'>" + o.noseWhy + ". " + o.size.join(" x ") + " in</span>";
+  $("#orientChip").innerHTML = o.up + " up,  length " + o.length + ",  nose " + o.nose + "<br><span style='color:var(--dim)'>" + o.noseWhy + ". " + o.size.join(" x ") + " in</span>";
 }
 
 async function loadGeometry(geo) {
@@ -884,7 +891,7 @@ async function showBuffer(buf, name, globals) {
   S.viewer.setBaseline(base, Object.assign(setupValues(), { frame_length: base.frame_length, frh_height: base.frh_height, rrh_height: base.rrh_height, cog_horizontal: base.cog_horizontal, cog_vertical: base.cog_vertical, roll_axis_height: base.roll_axis_height }));
   S.viewer.setValues(S.values, setupValues());
   renderParts(info.parts);
-  $("#viewerStatus").textContent = info.parts.length + " parts  ·  " + info.parts.reduce((a, p) => a + p.tris, 0).toLocaleString() + " triangles  ·  read in " + (info.ms / 1000).toFixed(1) + " s";
+  $("#viewerStatus").textContent = info.parts.length + " parts,  " + info.parts.reduce((a, p) => a + p.tris, 0).toLocaleString() + " triangles,  read in " + (info.ms / 1000).toFixed(1) + " s";
   S.viewer.setView(S.viewer.viewName);
   $("#viewHint").textContent = hintFor(S.viewer.viewName);
   scheduleShots();
@@ -1143,12 +1150,18 @@ window.__cats = function cats() {
 };
 
 async function uninstallEverything() {
-  if (!confirm("Uninstall Pose Assistant?\n\nThis removes the program and everything it saved or downloaded: " +
-      "your settings, your saved poses, the car cache and downloaded updates.\n\n" +
-      "Files you exported and your shared Osprey workspace folder are not touched.\n\nThis cannot be undone.")) return;
+  const yes = await new Promise((done) => {
+    $("#askTitle").textContent = "Uninstall Pose Assistant?";
+    $("#askBody").innerHTML = "<ul><li>Removes the program and everything it saved or downloaded: your settings, your saved poses, the car cache and downloaded updates.</li>" +
+      '<li class="keep">Files you exported are not touched.</li><li class="keep">Your shared workspace folder is not touched.</li></ul><div class="fine">This cannot be undone.</div>';
+    const end = (v) => { $("#ask").hidden = true; done(v); };
+    $("#askYes").onclick = () => end(true); $("#askNo").onclick = () => end(false);
+    $("#ask").hidden = false;
+  });
+  if (!yes) return;
   let r;
   try { r = await api("/api/uninstall", {}); } catch (e) { r = { ok: false, error: String(e.message || e) }; }
-  if (!r.ok) { alert(r.error || "Could not uninstall."); return; }
+  if (!r.ok) { modal("Could not uninstall", r.error || "Could not uninstall."); return; }
   document.body.innerHTML = '<div style="display:grid;place-items:center;height:100vh;color:#e8edf3;font:16px system-ui;text-align:center">' +
     "<div><div style=\"font-size:22px;font-weight:700;margin-bottom:8px\">Removing Pose Assistant</div>" +
     "<div style=\"color:#7f8fa3\">This window can be closed. It takes a few seconds.</div></div></div>";

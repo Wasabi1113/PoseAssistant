@@ -178,6 +178,10 @@ class Store:
             except Exception as exc:                 # last resort
                 result = {"ok": False, "error": str(exc), "data": {}}
             with self.lock:
+                # Stopped by the user, or replaced by a newer job: this
+                # late answer is thrown away.
+                if self.job["id"] != job_id or not self.job["busy"]:
+                    return
                 if not result.get("ok"):
                     self.say("%s failed." % name.capitalize())
                     for line in str(result.get("error") or "").splitlines():
@@ -190,6 +194,23 @@ class Store:
 
         threading.Thread(target=work, daemon=True).start()
         return True
+
+    def abort(self):
+        """Give up on the running job. SOLIDWORKS cannot be interrupted in
+        the middle of a call, so the worker is left to finish by itself and
+        its answer is ignored. Returns False when nothing was running."""
+        with self.lock:
+            if not self.job["busy"]:
+                return False
+            name, job_id = self.job["name"], self.job["id"]
+            self.say("%s stopped by you. If SOLIDWORKS is still busy, give "
+                     "it a moment or close it before trying again."
+                     % str(name).capitalize())
+            self.job = {"name": name, "busy": False, "id": job_id,
+                        "result": {"ok": False, "aborted": True, "data": {},
+                                   "error": "Stopped.", "name": name,
+                                   "id": job_id}}
+            return True
 
     def job_state(self):
         with self.lock:
@@ -425,6 +446,8 @@ class Handler(BaseHTTPRequestHandler):
             selfremove.start(plan)
             threading.Timer(0.8, os._exit, args=(0,)).start()
             return
+        if path == "/api/abort":
+            return self._send(200, {"ok": True, "stopped": store.abort()})
         if path == "/api/log":
             store.say(str(body.get("text", ""))[:300])
             return self._send(200, {"ok": True})
